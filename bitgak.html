@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빗각 파이널 · 시스템 트레이딩</title>
+<meta name="description" content="BTC 4시간봉 추세 돌파 매매의 지금 상태와 최근 매매.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1202e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시스템 트레이딩">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="assets/site.js?v=1202e"></script>
+<style>
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12.5px;font-weight:700;color:var(--faint);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.up{color:var(--bad)} .dn{color:var(--down)}
+.locks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.locks button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;font:500 15px var(--sans);color:var(--ink);text-align:left;cursor:pointer}
+.locks button svg{flex:none;color:var(--muted)}
+.locks button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lockmsg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="page" style="gap:28px">
+
+<section class="hero">
+  <div class="txt">
+    <span class="eyebrow">BTC 4시간봉 · OKX 선물</span>
+    <h1 class="h1">빗각 파이널</h1>
+    <p class="lede">BTC 4시간봉 추세 돌파 매매예요. 지난달까지의 성과를 달마다 묶어서 공개해요.</p>
+  </div>
+</section>
+
+
+<section class="sec" aria-label="최근 매매">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">월별 성과 (규칙대로 계산)</h2><p class="note" id="base"></p><p>2025년 6월부터 BTC 4시간봉에 규칙을 그대로 돌린 결과예요. 배율 1배·수수료 0.05% 기준이라 실제 계좌(배율·펀딩비)와는 달라요.</p></div>
+  <div class="metrics" id="rec"></div>
+  <div class="card tw" id="trades"></div>
+</section>
+
+<section class="sec" aria-label="실시간으로 보는 것">
+  <div class="sec-h"><h2 class="h2">실시간으로 보는 것</h2></div>
+  <div class="locks"><button type="button" data-what="지금 포지션과 손절선"><span>지금 포지션과 손절선</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button type="button" data-what="지켜보는 빗각"><span>지켜보는 빗각</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button type="button" data-what="진입·청산 알림"><span>진입·청산 알림</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
+  <div class="lockmsg" role="status" hidden><span><b></b>: 회원만 볼 수 있어요.</span><a class="btn" data-link="member" href="#">회원 신청</a></div>
+</section>
+
+<section class="rules" aria-label="참고">
+  <div><b>백테스트</b><span>BTC 4시간봉 2018~ 연 48% · 최대 낙폭 −34% · 샤프 1.3 (위험 1.5%·배율 최대 2.5배, 수수료 0.05% 포함·펀딩비 제외, Bitstamp 현물 시세). 배율 1배로 묶으면 연 36% · −25%. 2018년(−16%)과 2022년(−24%) 같은 하락장엔 손실이 났어요.</span></div>
+  <div><b>이익 모양</b><span>승률은 25~30%로 낮고, 크게 오르는 몇 번에서 이익이 나요. 짧은 손절이 여러 번 이어지는 구간이 자주 있어요.</span></div>
+    <div><b>투자 권유가 아니에요</b><span>규칙으로 계산한 값이고 실제 체결과 다를 수 있어요. 원금 손실이 날 수 있고, 개별 투자 상담은 하지 않아요.</span></div>
+</section>
+</main>
+<script>
+(function () {
+  var e = MD.esc;
+  function usd(v) { return v == null ? "—" : "$" + Math.round(v).toLocaleString("ko-KR"); }
+  MD.json("bitgak/public.json").then(function (d) {
+    var m = function (k, v, c) { return '<div class="metric"><span>' + k + "</span><b" + (c ? ' class="' + c + '"' : "") + ">" + v + "</b></div>"; };
+    document.getElementById("base").textContent = d.made + " 계산";
+    var r = d.recent;
+    document.getElementById("rec").innerHTML = m("거래", r.n + "번") + m("승률", r.win + "%") + m("누적", MD.pct(r.ret), r.ret > 0 ? "up" : "dn") + m("최대 낙폭", MD.pct(r.mdd));
+    var M = (d.months || []).slice().reverse();
+    document.getElementById("trades").innerHTML = M.length ? '<table class="t"><thead><tr><th>달</th><th class="n">거래</th><th class="n">이긴 수</th><th class="n">가격 변화 합</th></tr></thead><tbody>' + M.map(function (x) {
+      return "<tr><td>" + x.month.slice(0, 4) + "년 " + Number(x.month.slice(5, 7)) + '월</td><td class="n">' + x.n + '번</td><td class="n">' + x.win + '번</td><td class="n ' + (x.ret > 0 ? "up" : "dn") + '">' + MD.pct(x.ret, 1) + "</td></tr>";
+    }).join("") + '</tbody></table><p class="note" style="padding:8px 10px">가격 변화 합은 그달 매매의 진입가→청산가 변화를 이어 곱한 값이에요(배율 1배, 비중 곱하기 전).</p>' : '<p class="note">기간 안 매매가 없어요.</p>';
+  }).catch(function () { document.getElementById("base").textContent = "아직 데이터가 없어요."; });
+})();
+</script>
+<script>
+document.querySelectorAll(".locks").forEach(function (box) {
+  var msg = box.parentNode.querySelector(".lockmsg");
+  box.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    msg.querySelector("b").textContent = b.getAttribute("data-what");
+    msg.hidden = false;
+  });
+});
+</script>
+</body>
+</html>

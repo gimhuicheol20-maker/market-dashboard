@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빗각 지금 상태 · 내 화면</title>
+<meta name="description" content="BTC 4시간봉 추세 돌파 매매의 지금 상태와 최근 매매.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1202e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시스템 트레이딩">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="assets/site.js?v=1202e"></script>
+<script src="assets/vault.js?v=1202e"></script>
+<meta name="robots" content="noindex,nofollow">
+<style>
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12.5px;font-weight:700;color:var(--faint);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.up{color:var(--bad)} .dn{color:var(--down)}
+</style>
+</head>
+<body>
+<main class="page" style="gap:28px">
+
+<section class="hero">
+  <div class="txt">
+    <span class="eyebrow">BTC · 4시간봉 · OKX 선물 · 실전</span>
+    <h1 class="h1">빗각 파이널</h1>
+    <p class="lede">BTC 4시간봉 추세 돌파 매매예요. 지금 상태와 최근 매매를 보여 줘요.</p>
+  </div>
+</section>
+
+<section class="sec" aria-label="지금 상태">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2" id="now-h">지금 상태</h2><p class="note" id="base">불러오는 중…</p></div>
+  <div class="metrics" id="mets"></div>
+</section>
+
+<section class="sec" aria-label="최근 매매">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">최근 매매 (규칙대로 계산)</h2><p>2025년 6월부터 BTC 4시간봉에 규칙을 그대로 돌린 결과예요. 배율 1배·수수료 0.05% 기준이라 실제 계좌(배율·펀딩비)와는 달라요.</p></div>
+  <div class="metrics" id="rec"></div>
+  <div class="card tw" id="trades"></div>
+</section>
+
+<section class="rules" aria-label="참고">
+  <div><b>백테스트</b><span>BTC 4시간봉 2018~ 연 48% · 최대 낙폭 −34% · 샤프 1.3 (위험 1.5%·배율 최대 2.5배, 수수료 0.05% 포함·펀딩비 제외, Bitstamp 현물 시세). 배율 1배로 묶으면 연 36% · −25%. 2018년(−16%)과 2022년(−24%) 같은 하락장엔 손실이 났어요.</span></div>
+  <div><b>이익 모양</b><span>승률은 25~30%로 낮고, 크게 오르는 몇 번에서 이익이 나요. 짧은 손절이 여러 번 이어지는 구간이 자주 있어요.</span></div>
+  <div><b>계좌 비중</b><span>메인 운용에서 15%예요. TIDE와 일간 상관이 0.36으로 낮아서, 섞으면 계좌 전체 낙폭이 줄어요.</span></div>
+  <div><b>투자 권유가 아니에요</b><span>규칙으로 계산한 값이고 실제 체결과 다를 수 있어요.</span></div>
+</section>
+</main>
+<script>
+(function () {
+  var e = MD.esc;
+  function usd(v) { return v == null ? "—" : "$" + Math.round(v).toLocaleString("ko-KR"); }
+  MD.json("bitgak/latest.json").then(function (d) {
+    document.getElementById("base").textContent = "마지막 마감 봉 " + d.last_bar + " (한국 시간 봉 시작) · " + d.made + " 계산";
+    var p = d.pos, h = document.getElementById("now-h");
+    h.textContent = p ? (p.exit_next ? "보유 중 · 다음 봉에 정리" : "롱 보유 중") : (d.buy_next ? "다음 봉에 롱 진입" : "대기 중");
+    var m = function (k, v, c) { return '<div class="metric"><span>' + k + "</span><b" + (c ? ' class="' + c + '"' : "") + ">" + v + "</b></div>"; };
+    document.getElementById("mets").innerHTML = m("BTC 종가", usd(d.close)) +
+      (p ? m("진입", usd(p.entry) + " · " + e(p.since.slice(5))) + m("빗각 손절선", usd(p.line)) + m("추적 손절선", usd(p.trail)) : m("지켜보는 빗각", d.lines + "개") + m("포지션", "없음"));
+    var r = d.recent;
+    document.getElementById("rec").innerHTML = m("거래", r.n + "번") + m("승률", r.win + "%") + m("누적", MD.pct(r.ret), r.ret > 0 ? "up" : "dn") + m("최대 낙폭", MD.pct(r.mdd));
+    var T = d.trades || [];
+    document.getElementById("trades").innerHTML = T.length ? '<table class="t"><thead><tr><th>진입</th><th>청산</th><th class="n">가격 변화</th></tr></thead><tbody>' + T.slice().reverse().map(function (t) {
+      return "<tr><td>" + e(t.buy.slice(5)) + "</td><td>" + e(t.sell.slice(5)) + '</td><td class="n ' + (t.ret > 0 ? "up" : "dn") + '">' + MD.pct(t.ret, 2) + "</td></tr>";
+    }).join("") + '</tbody></table><p class="note" style="padding:8px 10px">최근 15번 · 가격 변화는 진입가→청산가(비중 곱하기 전)</p>' : '<p class="note">기간 안 매매가 없어요.</p>';
+  }).catch(function () { document.getElementById("base").textContent = "아직 데이터가 없어요."; });
+})();
+</script>
+</body>
+</html>

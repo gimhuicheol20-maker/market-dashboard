@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDE · 시스템 트레이딩</title>
+<meta name="description" content="시장 국면에 맞춰 비중을 조절하는 엔진 TIDE의 모의매매 성과.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1202e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시스템 트레이딩">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="assets/site.js?v=1202e"></script>
+<style>
+.fig{position:relative;height:220px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .g{stroke:var(--line)} .fig .ax{fill:var(--faint);font:11px var(--mono)} .fig .ln{fill:none;stroke:var(--accent);stroke-width:2.2} .fig .ar{fill:var(--accent-soft)} .fig .dt{fill:var(--accent)}
+.tw{overflow-x:auto}
+.search{position:relative}
+.search input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.sugg li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.sugg li:hover,.sugg li[aria-selected="true"]{background:var(--sunk)}
+.sugg small{color:var(--muted)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12.5px;font-weight:700;color:var(--faint);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.up{color:var(--bad)} .dn{color:var(--down)}
+.locks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.locks button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;font:500 15px var(--sans);color:var(--ink);text-align:left;cursor:pointer}
+.locks button svg{flex:none;color:var(--muted)}
+.locks button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lockmsg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="page" style="gap:28px">
+
+<section class="hero">
+  <div class="txt">
+    <span class="eyebrow">4개 시장 · 모의매매 공개</span>
+    <h1 class="h1">TIDE</h1>
+    <p class="lede">시장의 물때를 읽어 비중을 조절하는 엔진이에요. 하락장에선 쉬고, 회복과 상승장에서 코인·코스닥·나스닥·코스피에 나눠 실어요. 실제 돈 없이 매일 규칙대로 자동 기록한 결과를 그대로 공개해요.</p>
+  </div>
+</section>
+
+<section class="sec" aria-label="종목 검색">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">TIDE로 보는 종목</h2><p>S&amp;P500 · 코스피 · 코스닥 · 코인 종목을 매일 TIDE 규칙으로 판단해요.</p></div>
+  <div class="search">
+    <input id="q" type="search" placeholder="종목명 또는 코드 (예: 애플, AAPL, 삼성전자, 005930, BTC)" autocomplete="off" aria-label="종목 검색" aria-autocomplete="list" aria-controls="sugg">
+    <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+  </div>
+  <div class="lockmsg" id="qmsg" role="status" hidden><span><b id="qname"></b>의 오늘 판단과 정리선은 회원만 볼 수 있어요.</span><a class="btn" data-link="member" href="#">회원 신청</a></div>
+</section>
+
+<section class="sec" aria-label="모의 계좌">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">모의 계좌</h2><p class="note" id="base">불러오는 중…</p></div>
+  <div class="metrics" id="mets"></div>
+  <div class="card"><div class="fig"><svg id="svg" role="img" aria-label="주간 계좌 평가 곡선"></svg></div></div>
+</section>
+
+<section class="sec" aria-label="끝난 매매">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">끝난 매매</h2><p>정리하고 2주가 지난 매매만, 판 달까지 공개해요.</p></div>
+  <div class="card tw" id="closed"></div>
+</section>
+
+<section class="sec" aria-label="매일 보는 것">
+  <div class="sec-h"><h2 class="h2">매일 보는 것</h2></div>
+  <div class="locks"><button type="button" data-what="오늘의 4개 시장 물때와 비중"><span>오늘의 4개 시장 물때와 비중</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button type="button" data-what="매수 후보 순서"><span>매수 후보 순서</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button type="button" data-what="지금 들고 있는 종목"><span>지금 들고 있는 종목</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button type="button" data-what="등대 점검"><span>등대 점검</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
+  <div class="lockmsg" role="status" hidden><span><b></b>: 회원만 볼 수 있어요.</span><a class="btn" data-link="member" href="#">회원 신청</a></div>
+</section>
+
+<section class="rules" aria-label="참고">
+  <div><b>백테스트와 한계</b><span>2018~2026 시험에서 샤프 1.7 안팎, 최대 낙폭 −24%. 같은 기간을 여러 번 시험했고 지금 살아남은 종목으로 시험해서 실제는 이보다 낮게 봐야 해요.</span></div>
+  <div><b>투자 권유가 아니에요</b><span>규칙으로 계산한 모의 기록이에요. 원금 손실이 날 수 있고, 개별 투자 상담은 하지 않아요.</span></div>
+</section>
+</main>
+<script>
+(function () {
+  var e = MD.esc, NAMES = [], MKN = { US: "미장", KS: "코스피", KQ: "코스닥", COIN: "코인" };
+  var q = document.getElementById("q"), sugg = document.getElementById("sugg"), sel = -1;
+  function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
+  function code(tk) { return String(tk).replace(/\.(KS|KQ)$/, "").replace(/-USD$/, ""); }
+  function find(text) {
+    var t = norm(text); if (!t) return [];
+    var a = [], b = [];
+    NAMES.forEach(function (it) { var c = norm(code(it[0])), n = norm(it[1]); if (c === t || n === t || c.indexOf(t) === 0 || n.indexOf(t) === 0) a.push(it); else if (n.indexOf(t) >= 0) b.push(it); });
+    return a.concat(b).slice(0, 12);
+  }
+  function pick(k) {
+    var it = NAMES.filter(function (x) { return x[0] === k; })[0]; if (!it) return;
+    sugg.hidden = true; q.value = it[1] + " (" + code(it[0]) + ")";
+    document.getElementById("qname").textContent = it[1]; document.getElementById("qmsg").hidden = false;
+  }
+  q.addEventListener("input", function () {
+    var list = find(q.value); sel = -1;
+    if (!list.length) { sugg.hidden = true; sugg.innerHTML = ""; return; }
+    sugg.innerHTML = list.map(function (it) { return '<li role="option" data-k="' + e(it[0]) + '"><span>' + e(it[1]) + "</span><small>" + e(code(it[0])) + " · " + (MKN[it[2]] || "") + "</small></li>"; }).join("");
+    sugg.hidden = false;
+  });
+  q.addEventListener("keydown", function (ev) {
+    var lis = sugg.querySelectorAll("li");
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { if (!lis.length) return; ev.preventDefault(); sel = (sel + (ev.key === "ArrowDown" ? 1 : -1) + lis.length) % lis.length; lis.forEach(function (li, i) { li.setAttribute("aria-selected", i === sel ? "true" : "false"); }); }
+    else if (ev.key === "Enter") { ev.preventDefault(); var li = lis[sel >= 0 ? sel : 0]; if (li) pick(li.getAttribute("data-k")); }
+    else if (ev.key === "Escape") sugg.hidden = true;
+  });
+  sugg.addEventListener("click", function (ev) { var li = ev.target.closest("li"); if (li) pick(li.getAttribute("data-k")); });
+  document.addEventListener("click", function (ev) { if (!ev.target.closest(".search")) sugg.hidden = true; });
+  function cls(v) { return v > 0 ? "up" : v < 0 ? "dn" : ""; }
+  MD.json("tide/public.json").then(function (d) {
+    var W = d.weeks || [], last = W[W.length - 1] || { value: 100 }, pk = 0, dd = 0;
+    W.forEach(function (w) { pk = Math.max(pk, w.value); dd = Math.min(dd, (w.value / pk - 1) * 100); });
+    var ret = last.value - 100;
+    document.getElementById("base").textContent = "시작일을 100으로 놓은 평가액 · " + d.made + " 계산";
+    var m = function (k, v, c) { return '<div class="metric"><span>' + k + '</span><b class="num ' + (c || "") + '">' + v + "</b></div>"; };
+    document.getElementById("mets").innerHTML = m("누적 수익률", MD.pct(ret), cls(ret)) + m("최대 낙폭", MD.pct(dd)) + m("점검", W.length + "회") + m("시작", MD.md(d.start));
+    var C = (d.closed || []).map(function (t) { return [t.month, t.name, t.ret]; }).concat((d.tanta_closed || []).map(function (t) { return [t.month, "단타", t.ret]; }));
+    C.sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
+    function mo(m) { return m ? Number(m.slice(5, 7)) + "월" : ""; }
+    document.getElementById("closed").innerHTML = C.length ? '<table class="t"><thead><tr><th>판 달</th><th>종목</th><th class="n">수익률</th></tr></thead><tbody>' + C.map(function (c) {
+      return "<tr><td>" + (c[0] ? c[0].slice(0, 4) + "년 " + mo(c[0]) : "") + "</td><td>" + e(c[1]) + '</td><td class="n ' + cls(c[2]) + '">' + (c[2] == null ? "—" : MD.pct(c[2])) + "</td></tr>";
+    }).join("") + "</tbody></table>" : '<p class="note" style="padding:4px 2px">아직 공개할 매매가 없어요. 정리하고 2주가 지나면 여기에 쌓여요.</p>';
+    draw(W); window.addEventListener("resize", function () { draw(W); });
+    NAMES = d.names || [];
+  }).catch(function () { document.getElementById("base").textContent = "아직 데이터가 없어요."; });
+  function draw(W) {
+    var s = document.getElementById("svg"), Wd = s.clientWidth, H = s.clientHeight, pl = 40, pr = 14, pt = 14, pb = 26;
+    if (!Wd || !W.length) return;
+    var v = W.map(function (w) { return w.value; }), lo = Math.min.apply(null, [97].concat(v)), hi = Math.max.apply(null, [103].concat(v));
+    function x(i) { return pl + (W.length < 2 ? (Wd - pl - pr) / 2 : i * (Wd - pl - pr) / (W.length - 1)); }
+    function y(q) { return pt + (hi - q) / (hi - lo) * (H - pt - pb); }
+    var g = [Math.round(lo), 100, Math.round(hi)].map(function (t) { return '<line class="g" x1="' + pl + '" x2="' + (Wd - pr) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="ax" x="' + (pl - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t + "</text>"; }).join("");
+    var pts = W.map(function (w, i) { return x(i) + "," + y(w.value); }).join(" ");
+    if (W.length > 1) g += '<polygon class="ar" points="' + x(0) + "," + (H - pb) + " " + pts + " " + x(W.length - 1) + "," + (H - pb) + '"/><polyline class="ln" points="' + pts + '"/>';
+    g += '<circle class="dt" cx="' + x(W.length - 1) + '" cy="' + y(v[v.length - 1]) + '" r="5"/>';
+    g += '<text class="ax" x="' + x(0) + '" y="' + (H - 8) + '" text-anchor="' + (W.length < 2 ? "middle" : "start") + '">' + MD.md(W[0].date) + "</text>";
+    if (W.length > 1) g += '<text class="ax" x="' + x(W.length - 1) + '" y="' + (H - 8) + '" text-anchor="end">' + MD.md(W[W.length - 1].date) + "</text>";
+    else g += '<text class="ax" x="' + (Wd / 2) + '" y="' + (pt + 12) + '" text-anchor="middle">점검이 쌓이면 선이 그려져요</text>';
+    s.innerHTML = g;
+  }
+})();
+</script>
+<script>
+document.querySelectorAll(".locks").forEach(function (box) {
+  var msg = box.parentNode.querySelector(".lockmsg");
+  box.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    msg.querySelector("b").textContent = b.getAttribute("data-what");
+    msg.hidden = false;
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>등대 · 내 화면</title>
+<meta name="description" content="TIDE 매수 후보와 보유 종목의 암초를 매일 비춰 봐요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1202e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시스템 트레이딩">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="assets/site.js?v=1202e"></script>
+<script src="assets/vault.js?v=1202e"></script>
+<meta name="robots" content="noindex,nofollow">
+<style>
+.ai-list{display:grid;gap:12px}
+.ai-item{display:flex;flex-direction:column;gap:8px}
+.ai-item .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ai-item h3{margin:0;font-size:16px}
+.ai-item ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="page" style="gap:28px">
+<section class="hero"><div class="txt">
+  <span class="eyebrow">TIDE 보조 · 매일 아침 · 표시만</span>
+  <h1 class="h1">등대</h1>
+  <p class="lede">물때에 맞춰 나가는 배에 암초를 알려 주는 불빛이에요. TIDE가 고른 매수 후보와 보유 종목을 매일 한 번 더 봐요. 차트는 보지 않고 공시·뉴스·일정만 봐요 — ① 7일 안 재료 일정 ② 최근 20일 악재 공시(CB·유증·대량 매도·투자경고) ③ 오른 이유(예상 밖 호재 / 예정 재료 / 악재) ④ 분할·병합. 악재가 있으면 '거부', 없으면 '통과', 못 찾으면 '모름'. 매매 규칙은 바꾸지 않고, 쌓인 기록으로 나중에 따져 봐요.</p>
+</div></section>
+<section class="sec" aria-label="시장 조건문">
+  <div class="sec-h"><h2 class="h2">시장 조건문</h2></div>
+  <div class="metrics" id="mkt"></div>
+</section>
+<section class="sec" aria-label="점검 결과">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">오늘 점검</h2><p class="note" id="base">불러오는 중…</p></div>
+  <div class="ai-list" id="list"></div>
+</section>
+</main>
+<script>
+(function () {
+  var e = MD.esc, NM = { COIN: "비트", KQ: "코스닥", US: "나스닥" };
+  var V = { caution: ["amber", "주의"], wait: ["blue", "대기"], pass: ["green", "통과"], "통과": ["green", "통과"], "거부": ["amber", "거부"], "모름": ["", "모름"] };
+  MD.json("tide/cond_facts.json").then(function (f) {
+    document.getElementById("mkt").innerHTML = ["US", "KQ", "COIN"].map(function (k) {
+      var m = f.market[k]; return '<div class="metric"><span>' + NM[k] + ' · 층 ' + e(m.layer) + ' ' + m.w + '%</span><b>' + e(m.state) + '</b><span class="note">지지 ' + (m.X || "—") + ' · 다음 ' + (m.Z || "—") + '</span></div>';
+    }).join("");
+  }).catch(function () {});
+  MD.json("tide/ai.json").then(function (a) {
+    var it = a.items || {}, ks = Object.keys(it), ord = { caution: 0, "거부": 0, wait: 1, "모름": 1, pass: 2, "통과": 2 };
+    document.getElementById("base").textContent = ks.length ? (MD.md(a.date) + " 점검 · " + ks.length + "종목") : "아직 점검한 종목이 없어요.";
+    ks.sort(function (x, y) { return (ord[it[x].verdict] || 3) - (ord[it[y].verdict] || 3); });
+    document.getElementById("list").innerHTML = ks.map(function (k) {
+      var x = it[k], v = V[x.verdict] || ["", x.verdict];
+      return '<article class="card ai-item"><div class="top"><h3><a href="my_tide.html?s=' + encodeURIComponent(k) + '">' + e(x.name || k) + '</a> <small class="muted">' + e(k) + ' · ' + e(x.role) + '</small></h3><span class="pill ' + v[0] + '">' + v[1] + '</span></div>' +
+        (x.cond_down ? '<span>↓ ' + e(x.cond_down) + '</span>' : '') + (x.cond_up ? '<span>↑ ' + e(x.cond_up) + '</span>' : '') +
+        (x.r1 || x.r2 || x.r3_class ? '<ul>' + [["① 재료 일정", x.r1], ["② 악재 공시", x.r2], ["③ 호재 분류", (x.r3_class ? x.r3_class + " — " : "") + (x.r3_memo || "")], ["④ 분할·병합", x.r4]].filter(function (q) { return q[1]; }).map(function (q) { return '<li><b>' + q[0] + '</b> ' + e(q[1]) + '</li>'; }).join('') + '</ul>' : '') +
+        ((x.reasons || []).length ? '<ul>' + x.reasons.map(function (r) { return '<li>' + e(r) + '</li>'; }).join('') + '</ul>' : '') +
+        ((x.risks || []).length ? '<ul>' + x.risks.map(function (r) { return '<li>' + e(r.what) + (r.when ? ' (' + e(r.when) + ')' : '') + (r.source ? ' — ' + e(r.source) : '') + '</li>'; }).join('') + '</ul>' : '') +
+        '</article>';
+    }).join("");
+  }).catch(function () { document.getElementById("base").textContent = "아직 점검 기록이 없어요."; });
+})();
+</script>
+</body>
+</html>
