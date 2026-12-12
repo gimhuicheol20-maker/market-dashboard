@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴근 후 5분 · 시스템 트레이딩</title>
+<meta name="description" content="미리 정해 시험한 규칙대로만 사고팔고, 결과를 매일 공개해요. TIDE · 퇴근 후 5분 · 빗각.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="시스템 트레이딩">
+<meta property="og:title" content="퇴근 후 5분 · 시스템 트레이딩">
+<meta property="og:description" content="미리 정해 시험한 규칙대로만 사고팔고, 결과를 매일 공개해요. TIDE · 퇴근 후 5분 · 빗각.">
+<meta property="og:image" content="https://sssssistem.github.io/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://sssssistem.github.io/five.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1211a">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시스템 트레이딩">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="assets/site.js?v=1211a"></script>
+<style>
+.inv{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.inv span{color:var(--muted);font-weight:500}
+.inv input{width:160px;font:inherit;font-size:16px;font-variant-numeric:tabular-nums;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.inv input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tw{overflow-x:auto}
+table.od{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+table.od th{font-size:12.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 8px 8px 0}
+table.od td{padding:11px 8px 11px 0;border-top:1px solid var(--line);white-space:nowrap}
+table.od td.n,table.od th.n{text-align:right}
+table.od .tk{font-weight:700}
+.sd{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent-ink)}
+.sd.s{background:var(--bad-bg);color:var(--bad)}
+</style>
+</head>
+<body>
+<main class="page" style="gap:32px">
+
+<section class="hero">
+  <div class="txt">
+    <span class="eyebrow">레버리지 ETF 규칙 매매 · 수동 종가 주문</span>
+    <h1 class="h1">퇴근 후 5분</h1>
+    <p class="lede">장중에 차트를 볼 수 없는 직장인을 위한 규칙 기반 매매예요. 종가에 나눠 사고, 목표가와 보유 기한으로 정리해요. 그날 넣을 주문은 매일 오전 10시 아래 주문표와 텔레그램에 올라와요.</p>
+  </div>
+  <div class="btns">
+    <span class="status"><span class="dot amber"></span>매일 낮 알림 · 직접 예약 주문</span>
+    <a class="btn" data-link="telegram" href="#">텔레그램 알림 받기</a>
+  </div>
+</section>
+
+<section class="sec" aria-label="오늘 주문표" id="orders">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">오늘 주문표</h2><p class="note" id="oBase">불러오는 중…</p></div>
+  <label class="inv">내 투자금 <span>$</span><input id="inv" type="number" inputmode="numeric" min="0" step="100"></label>
+  <div class="card tw" id="oTable"></div>
+  <div class="card" id="oFollow" style="display:none"><h3>🔁 처음 따라오는 날</h3><p class="note" style="font-size:14px">오늘은 위 주문 대신 모델 계좌 보유만 맞춰요. 아래 금액어치를 오늘 종가(MOC)로 사고 나머지는 현금으로 두세요. 내일부터 주문표를 따라가면 돼요.</p><div class="tw" id="oFollowT"></div></div>
+  <p class="note">모델 계좌(공격 4종) 주문을 투자금 비율로 줄이거나 늘린 수량이에요. 매도 수량은 모델 보유 기준이라, 내 보유 수량에 맞춰 같은 비율로 넣으세요. 1주가 안 되는 주문은 0으로 보여요.</p>
+</section>
+
+<section class="sec" aria-label="하루 루틴">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">하루 5분이면 충분해요</h2><p>모든 주문은 종가 기준이라 근무 시간에 시세를 볼 일이 없어요. 한국 시간 기준이에요.</p></div>
+  <ol class="steps">
+    <li><span class="n">STEP 1</span><span class="tm">05:00–06:00</span><h3>미국장 마감</h3><p>종가가 확정되면 모델 계좌가 그날 매매를 정리하고 다음 거래일 주문을 계산해요.</p></li>
+    <li><span class="n">STEP 2</span><span class="tm">낮</span><h3>시그널 도착</h3><p>종목별 매수·매도 지정가와 수량이 이 페이지 주문표와 텔레그램에 올라와요.</p></li>
+    <li><span class="n">STEP 3</span><span class="tm">17:00 이후</span><h3>예약 주문</h3><p>증권사 앱에서 LOC·MOC로 예약해요. 오후 5시 전 예약은 취소될 수 있어요.</p></li>
+    <li><span class="n">STEP 4</span><span class="tm">밤사이</span><h3>종가 체결</h3><p>미국장 종가에 조건이 맞는 주문만 체결돼요. 장중 시세를 지켜볼 필요가 없어요.</p></li>
+  </ol>
+</section>
+
+<section class="sec" aria-label="추천 포트폴리오">
+  <div class="sec-h" style="flex-direction:column;align-items:flex-start"><h2 class="h2">추천 포트폴리오</h2><p>여러 종목을 같은 금액으로 나눠 운용하면 한 종목만 할 때보다 낙폭이 줄어요. 예상 성과는 <a href="overview.html">한눈에</a>에서 볼 수 있어요.</p></div>
+  <div class="grid" style="--min:300px">
+    <article class="card lg pf-a">
+      <div class="top"><h3 style="font-size:20px">공격 4종</h3><span class="pill blue">현재 운용 구성</span></div>
+      <div class="chips" style="gap:6px"><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">QLD 2배</span><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">USD 2배</span><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">TECL 3배</span><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">SOXL 3배</span></div>
+      <div class="metric"><span>권장 최소 투자금</span><b style="font-size:20px">$40,000</b></div>
+      <p class="note" style="font-size:14px;border-top:1px dashed var(--line);padding-top:14px">투자금을 4등분해 종목마다 배정하고, 연 1회 리밸런싱해 다시 똑같이 맞춰요.</p>
+    </article>
+    <article class="card lg pf-b">
+      <div class="top"><h3 style="font-size:20px">기본 3종</h3><span class="pill">덜 흔들리는 구성</span></div>
+      <div class="chips" style="gap:6px"><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">SOXX 1배</span><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">QLD 2배</span><span class="pill" style="background:none;border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--ink)">USD 2배</span></div>
+      <div class="metric"><span>권장 최소 투자금</span><b style="font-size:20px">$30,000</b></div>
+      <p class="note" style="font-size:14px;border-top:1px dashed var(--line);padding-top:14px">투자금을 3등분해 종목마다 배정하고, 연 1회 리밸런싱해요. 주문 수량에 (배정금 ÷ 모델 시드)를 곱해 넣으면 돼요.</p>
+    </article>
+  </div>
+</section>
+
+<section class="rules" aria-label="유의사항">
+  <div><b>지금 크게 빠져 있어요</b><span>공격 4종 모델 계좌는 2026년 10월 고점에서 −46%까지 빠졌어요(수수료 0.25% 기준). 백테스트 최대 낙폭(약 −24%)의 두 배 가까이예요.</span></div>
+  <div><b>긴 하락장에 약해요</b><span>2000년대식 긴 하락장을 가정하면 최대 낙폭이 −70%까지 커져요. 지금 규칙에는 이를 막는 장치가 없어요.</span></div>
+  <div><b>레버리지 ETF는 크게 흔들려요</b><span>2배·3배 상품은 단기간에 큰 손실이 날 수 있어요. 잃어도 생활에 지장 없는 금액으로 하세요.</span></div>
+  <div><b>세금과 환율도 수익이에요</b><span>해외주식 양도차익은 연 250만 원 공제 후 22% 세금이 붙고, 환율에 따라 원화 수익이 달라져요.</span></div>
+  <div><b>판단과 책임은 본인에게</b><span>이 페이지와 알림은 투자 권유가 아닌 정보 제공이에요.</span></div>
+</section>
+</main>
+<script>
+(function () {
+  var D = null, inv = document.getElementById("inv"), KEY = "five_inv";
+  function draw() {
+    var my = Number(inv.value) || 0, k = D.model_usd ? my / D.model_usd : 0, rows = [];
+    D.items.forEach(function (it) {
+      if (!it.orders.length) { rows.push('<tr><td class="tk">' + MD.esc(it.ticker) + '</td><td colspan="4" class="note">' + MD.esc(it.note) + "</td></tr>"); return; }
+      it.orders.forEach(function (o, i) {
+        var q = Math.floor(o.qty * k + 1e-9);
+        rows.push("<tr><td class=\"tk\">" + (i ? "" : MD.esc(it.ticker)) + '</td><td><span class="sd' + (o.side === "sell" ? " s" : "") + '">' + (o.side === "sell" ? "매도" : "매수") + "</span></td><td>" + MD.esc(o.kind) + '</td><td class="n">' + q + '주</td><td class="n">$' + o.price.toFixed(2) + " " + MD.esc(o.cond) + "</td></tr>");
+      });
+    });
+    var fw = D.items.filter(function (it) { return it.hold_pct != null; });
+    if (fw.length) {
+      document.getElementById("oFollow").style.display = "";
+      document.getElementById("oFollowT").innerHTML = '<table class="od"><thead><tr><th>종목</th><th class="n">주식 비율</th><th class="n">살 금액</th></tr></thead><tbody>' + fw.map(function (it) {
+        return '<tr><td class="tk">' + MD.esc(it.ticker) + '</td><td class="n">' + it.hold_pct.toFixed(0) + '%</td><td class="n">$' + Math.round((it.value - it.cash) * k).toLocaleString() + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    }
+    document.getElementById("oTable").innerHTML = '<table class="od"><thead><tr><th>종목</th><th>구분</th><th>주문</th><th class="n">수량</th><th class="n">가격</th></tr></thead><tbody>' + rows.join("") + "</tbody></table>";
+  }
+  MD.json("five/orders.json").then(function (d) {
+    D = d;
+    document.getElementById("oBase").textContent = d.close_date + " 종가 기준 · 오늘 밤 미국장 종가에 넣는 주문 · " + d.made + " 갱신";
+    var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    inv.value = saved || Math.round(d.model_usd);
+    draw();
+  }).catch(function () { document.getElementById("oBase").textContent = "오늘 주문표가 아직 없어요. 오후 2시쯤 다시 확인해 주세요."; });
+  inv.addEventListener("input", function () { try { localStorage.setItem(KEY, inv.value); } catch (e) {} if (D) draw(); });
+})();
+</script>
+</body>
+</html>
